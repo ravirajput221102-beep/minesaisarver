@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Premium Mines Simulator</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family: 'Segoe UI', sans-serif;
+}
+
+body{
+  min-height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  background:linear-gradient(135deg,#0f172a,#111827,#1e293b);
+  overflow:hidden;
+  color:white;
+}
+
+/* Animated floating background */
+body::before{
+  content:"";
+  position:absolute;
+  width:200%;
+  height:200%;
+  background:
+    radial-gradient(circle, rgba(0,255,255,0.08) 10%, transparent 10%) 0 0/80px 80px;
+  animation: floatBg 20s linear infinite;
+}
+@keyframes floatBg{
+  from{transform:translate(0,0);}
+  to{transform:translate(-80px,-80px);}
+}
+
+.container{
+  position:relative;
+  z-index:2;
+  width:95%;
+  max-width:460px;
+  padding:24px;
+  border-radius:24px;
+  background:rgba(255,255,255,0.08);
+  backdrop-filter:blur(16px);
+  box-shadow:0 8px 40px rgba(0,255,255,0.15);
+  border:1px solid rgba(255,255,255,0.12);
+}
+
+h1{
+  text-align:center;
+  margin-bottom:18px;
+  color:#00eaff;
+  text-shadow:0 0 15px rgba(0,234,255,0.6);
+}
+
+select,input{
+  width:100%;
+  padding:14px;
+  margin:8px 0;
+  border:none;
+  outline:none;
+  border-radius:12px;
+  background:rgba(255,255,255,0.08);
+  color:white;
+  font-size:15px;
+}
+
+.grid{
+  margin:20px 0;
+  display:grid;
+  grid-template-columns:repeat(5,1fr);
+  gap:10px;
+}
+
+.tile{
+  aspect-ratio:1;
+  border-radius:14px;
+  background:rgba(255,255,255,0.06);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  font-size:22px;
+  font-weight:bold;
+  transform:scale(1);
+  transition:all 0.3s ease;
+  box-shadow: inset 0 0 10px rgba(255,255,255,0.05);
+}
+
+.tile:hover{
+  transform:scale(1.06);
+}
+
+.safe{
+  background:rgba(0,255,140,0.18);
+  box-shadow:0 0 15px rgba(0,255,140,0.6);
+  animation:pulseSafe 1.2s infinite alternate;
+}
+
+.mine{
+  background:rgba(255,0,80,0.15);
+  box-shadow:0 0 15px rgba(255,0,80,0.4);
+  animation:flip 0.5s ease;
+}
+
+@keyframes pulseSafe{
+  from{ box-shadow:0 0 10px rgba(0,255,140,0.4);}
+  to{ box-shadow:0 0 20px rgba(0,255,140,0.8);}
+}
+
+@keyframes flip{
+  from{transform:rotateY(90deg);}
+  to{transform:rotateY(0);}
+}
+
+button{
+  width:100%;
+  padding:14px;
+  margin-top:10px;
+  border:none;
+  border-radius:12px;
+  cursor:pointer;
+  font-weight:600;
+  font-size:15px;
+  transition:all 0.25s ease;
+}
+
+button:hover{
+  transform:translateY(-2px);
+}
+
+.predict-btn{
+  background:linear-gradient(45deg,#00eaff,#00ff9d);
+  color:#001018;
+  box-shadow:0 0 18px rgba(0,255,180,0.4);
+}
+
+.reset-btn{
+  background:linear-gradient(45deg,#ff4d6d,#ff7b54);
+  color:white;
+}
+
+.join-btn{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  color:white;
+}
+
+.telegram{
+  background:linear-gradient(45deg,#0088cc,#00c3ff);
+}
+.youtube{
+  background:linear-gradient(45deg,#ff0000,#ff4b4b);
+}
+
+.status{
+  text-align:center;
+  margin-top:10px;
+  font-size:14px;
+  color:#94faff;
+}
+
+.footer{
+  text-align:center;
+  margin-top:14px;
+  font-size:13px;
+  opacity:0.8;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h1 id="platformTitle">Premium Mines Simulator</h1>
+
+  <select id="platformSelect">
+    <option>Stake</option>
+    <option>Iwin</option>
+    <option>Tashan Win</option>
+    <option>Bet365</option>
+  </select>
+
+  <input type="text" id="seedInput" placeholder="Enter Your Seeds">
+
+  <div class="grid" id="grid"></div>
+
+  <button class="predict-btn" onclick="predictSafeMines()">Predict Safe Mines</button>
+  <button class="reset-btn" onclick="resetGrid()">Reset Game</button>
+
+  <button class="join-btn telegram"><i class="fab fa-telegram"></i> Join Telegram</button>
+  <button class="join-btn youtube"><i class="fab fa-youtube"></i> Join YouTube</button>
+
+  <div class="status" id="status">Ready for prediction...</div>
+  <div class="footer">乡 Created by Ravi Rajput</div>
+</div>
+
+<script>
+const grid = document.getElementById("grid");
+const statusText = document.getElementById("status");
+
+for(let i=0;i<25;i++){
+  const tile=document.createElement("div");
+  tile.classList.add("tile");
+  grid.appendChild(tile);
+}
+
+document.getElementById("platformSelect").addEventListener("change", function(){
+  document.getElementById("platformTitle").innerText = this.value + " Mines Simulator";
+});
+
+function seededRandom(seed){
+  let x = Math.sin(seed) * 10000;
+  return x - Math.floor(x);
+}
+
+function predictSafeMines(){
+  resetGrid();
+  statusText.innerText="Analyzing grid...";
+  
+  const tiles = document.querySelectorAll(".tile");
+  let seed = document.getElementById("seedInput").value.length || Date.now();
+
+  let positions=[...Array(25).keys()];
+  positions.sort((a,b)=>seededRandom(seed+a)-seededRandom(seed+b));
+
+  let safePositions=positions.slice(0,5);
+
+  setTimeout(()=>{
+    tiles.forEach((tile,index)=>{
+      setTimeout(()=>{
+        if(safePositions.includes(index)){
+          tile.classList.add("safe");
+          tile.innerHTML="●";
+        }else{
+          tile.classList.add("mine");
+          tile.innerHTML="✖";
+        }
+      }, index*60);
+    });
+    statusText.innerText="Prediction completed";
+  },800);
+}
+
+function resetGrid(){
+  document.querySelectorAll(".tile").forEach(tile=>{
+    tile.className="tile";
+    tile.innerHTML="";
+  });
+  statusText.innerText="Ready for prediction...";
+}
+</script>
+
+</body>
+</html>
